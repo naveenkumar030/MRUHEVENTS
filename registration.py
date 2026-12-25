@@ -1,3 +1,7 @@
+import os
+from dotenv import load_dotenv
+load_dotenv()
+
 import email
 from flask import Flask, render_template, request, session, jsonify, url_for,redirect
 from pymongo import MongoClient
@@ -12,15 +16,14 @@ from resetpassword_updated import reset_bp
 from payment import payment_bp
 app.register_blueprint(reset_bp)
 app.register_blueprint(payment_bp)
-
-app.secret_key = "naveenkumar"
+app.secret_key = os.environ["SECRET_KEY"]
 app.permanent_session_lifetime = timedelta(minutes=5)
 import hashlib
 
 def hash_password(password):
     return hashlib.sha256(password.encode('utf-8')).hexdigest()
 # MongoDB connection
-client = MongoClient("mongodb+srv://naveen_03:Navi630599@cluster0.b2w86jh.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0")
+client = MongoClient(os.environ["MONGO_URI"])
 db = client["studentinformation"]
 collection = db["student"]
 resetpassword=db["student"]
@@ -36,7 +39,7 @@ dbpp = client["student"]
 collectionpp = dbpp["studentinformation"]
 # Email configuration
 SENDER_EMAIL = "naveenkumar15330@gmail.com"
-SENDER_PASSWORD = "opnatolaqxlmetqs"  # Gmail App Password
+SENDER_PASSWORD = os.environ["SMTP_APP_PASSWORD"]
 #login route
 
 @app.route("/")
@@ -295,7 +298,7 @@ def generate_otp():
 
 def send_otp_email(to_email, otp):
     from_mail = "naveenkumar15330@gmail.com"
-    app_password = "opnatolaqxlmetqs"  # App password only
+    app_password = os.environ["SMTP_APP_PASSWORD"]
 
     if not is_valid_email(to_email):
         return False, "Invalid email format"
